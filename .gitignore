@@ -1,0 +1,26 @@
+# Credentials
+config.js
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node modules (if adding later)
+node_modules/
+dist/
+
+# Local Dev
+.env
+.idea/
+.vscode/
+
+# Python cache (if any)
+__pycache__/
+*.pyc
+
+# Debug scripts (optional, exclude if not needed in repo)
+debug_api.py
