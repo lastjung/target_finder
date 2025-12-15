@@ -46,7 +46,7 @@ createApp({
                 // Check for services
                 if (!window.youtubeService || !window.geminiService) {
                     console.error("Services not loaded");
-                    searchError.value = "시스템 오류: 필수 모듈(api.js)이 로드되지 않았습니다.\n새로고침을 시도해주세요.";
+                    searchError.value = "System Error: Essential modules (api.js) not loaded.\nPlease try refreshing the page.";
                 }
             });
 
@@ -63,7 +63,21 @@ createApp({
 
             const formatNumber = (num) => {
                 if (!num) return '0';
-                return new Intl.NumberFormat('ko-KR', { notation: "compact", maximumFractionDigits: 1 }).format(num);
+                return new Intl.NumberFormat('en-US', { notation: "compact", maximumFractionDigits: 1 }).format(num);
+            };
+
+            const formatDate = (dateString) => {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diff = (now - date) / 1000; // seconds
+
+                if (diff < 60) return 'Just now';
+                if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
+                if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+                if (diff < 604800) return `${Math.floor(diff / 86400)} days ago`;
+                if (diff < 2592000) return `${Math.floor(diff / 604800)} weeks ago`;
+                if (diff < 31536000) return `${Math.floor(diff / 2592000)} months ago`;
+                return `${Math.floor(diff / 31536000)} years ago`;
             };
 
             const getPerformanceColor = (ratio) => {
@@ -95,13 +109,13 @@ createApp({
             // Main Logic: Search
             const searchVideos = async () => {
                 if (!apiKeys.youtube) {
-                    searchError.value = 'YouTube API Key가 필요합니다. 설정 메뉴에서 입력해주세요.';
+                    searchError.value = 'YouTube API Key is required. Please enter it in the settings menu.';
                     // showSettings.value = true; // Let user click the button in error UI
                     return;
                 }
 
                 isLoading.value = true;
-                loadingMessage.value = 'YouTube에서 영상을 검색하고 있습니다...';
+                loadingMessage.value = 'Searching for videos on YouTube...';
                 hasSearched.value = true;
                 videos.value = [];
 
@@ -116,7 +130,7 @@ createApp({
                         apiKeys.youtube
                     );
 
-                    if (!searchItems.length) throw new Error('검색 결과가 없습니다.');
+                    if (!searchItems.length) throw new Error('No search results found.');
 
                     const videoIds = searchItems.map(item => {
                         if (typeof item.id === 'string') return item.id;
@@ -124,7 +138,7 @@ createApp({
                     });
 
                     // 2. Get Video Stats
-                    loadingMessage.value = '성과 지표를 계산하고 있습니다...';
+                    loadingMessage.value = 'Calculating performance metrics...';
                     const videoDetails = await window.youtubeService.getVideoDetails(videoIds, apiKeys.youtube);
 
                     // 3. Get Channel Stats
@@ -157,7 +171,8 @@ createApp({
                             subscriberCount: subscriberCount,
                             description: v.snippet.description,
                             performanceRatio: ratio,
-                            viewCount: viewCount
+                            viewCount: viewCount,
+                            publishedAt: v.snippet.publishedAt
                         };
                     });
 
@@ -168,7 +183,7 @@ createApp({
                     const filteredVideos = processedVideos.filter(v => v.performanceRatio >= minRatio);
 
                     if (filteredVideos.length === 0 && processedVideos.length > 0) {
-                        throw new Error(`조건에 맞는 영상이 없습니다. (바이럴 성과 ${minRatio}% 이상)`);
+                        throw new Error(`No videos found matching the criteria. (Viral Score >= ${minRatio}%)`);
                     }
 
                     videos.value = filteredVideos;
@@ -176,15 +191,15 @@ createApp({
                 } catch (err) {
                     console.error("Search Error:", err);
 
-                    let errorMsg = "알 수 없는 오류가 발생했습니다.";
+                    let errorMsg = "An unknown error occurred.";
 
                     if (err.response) {
                         if (err.response.status === 403) {
-                            errorMsg = "YouTube API 하루 할당량이 초과되었습니다.\n(또는 API Key 권한 문제일 수 있습니다.)\n\n내일 다시 시도하거나, 새로운 API Key를 설정해주세요.";
+                            errorMsg = "YouTube API daily quota exceeded.\n(Or it could be an API Key permission issue.)\n\nPlease try again tomorrow or check your API Key.";
                         } else if (err.response.status === 400) {
-                            errorMsg = "YouTube API Key 형식이 올바르지 않습니다.\n설정 메뉴에서 키를 다시 확인해주세요.";
+                            errorMsg = "Invalid YouTube API Key format.\nPlease check your key in the settings menu.";
                         } else if (err.response.data && err.response.data.error) {
-                            errorMsg = `YouTube API 오류: ${err.response.data.error.message}`;
+                            errorMsg = `YouTube API Error: ${err.response.data.error.message}`;
                         }
                     } else if (err.message) {
                         errorMsg = err.message;
@@ -199,7 +214,7 @@ createApp({
             // Main Logic: Analyze
             const analyzeVideo = async (video) => {
                 if (!apiKeys.gemini) {
-                    analysisError.value = 'Gemini API Key가 필요합니다. 설정 메뉴에서 입력해주세요.';
+                    analysisError.value = 'Gemini API Key is required. Please enter it in the settings menu.';
                     showAnalysis.value = true;
                     // showSettings.value = true; // Let user decide to open settings from error UI
                     return;
@@ -226,29 +241,29 @@ createApp({
                         const description = (video.description || '').slice(0, 300);
 
                         const prompt = `
-                        다음 YouTube 영상의 정보를 바탕으로 분석을 수행해줘.
+                        Analyze the following YouTube video information.
                         
-                        [영상 정보]
-                        제목: ${video.title}
-                        설명: ${description}...
-                        댓글 반응 (상위):
+                        [Video Info]
+                        Title: ${video.title}
+                        Description: ${description}...
+                        Top Comments:
                         - ${commentsText}
                         
-                        [요청 사항]
-                        1. 이 영상의 댓글 반응을 요약해줘 (사람들이 무엇을 좋아하는지, 아쉬워하는지).
-                        2. 이를 바탕으로 내가 만들 수 있는 '떡상(Viral) 가능한' 새로운 콘텐츠 아이디어 3가지를 제안해줘.
-                        3. 영상을 제작하기 위한 '핵심 키워드' 5개를 추천해줘.
+                        [Request]
+                        1. Summarize the viewer reactions based on the comments (what they like/dislike).
+                        2. Suggest 3 viral content ideas I can make based on this.
+                        3. Recommend 5 core keywords for video creation.
                         
-                        [응답 형식 - JSON]
-                        응답은 반드시 아래 JSON 형식으로만 해줘. 마크다운이나 코드블록 없이 순수 JSON 텍스트만 줘.
+                        [Response Format - JSON]
+                        You must respond in the following JSON format ONLY. Do not use Markdown or code blocks.
                         {
-                            "summary": "댓글 반응 요약...",
+                            "summary": "Summary of viewer reactions...",
                             "ideas": [
-                                { "title": "제안 제목 1", "description": "제안 설명 1" },
-                                { "title": "제안 제목 2", "description": "제안 설명 2" },
-                                { "title": "제안 제목 3", "description": "제안 설명 3" }
+                                { "title": "Idea Title 1", "description": "Idea Description 1" },
+                                { "title": "Idea Title 2", "description": "Idea Description 2" },
+                                { "title": "Idea Title 3", "description": "Idea Description 3" }
                             ],
-                            "keywords": ["키워드1", "키워드2", "키워드3", "키워드4", "키워드5"]
+                            "keywords": ["Keyword1", "Keyword2", "Keyword3", "Keyword4", "Keyword5"]
                         }
                         `;
 
@@ -263,13 +278,13 @@ createApp({
                         if (startIndex !== -1 && endIndex !== -1) {
                             jsonString = jsonString.substring(startIndex, endIndex + 1);
                         } else {
-                            throw new Error("JSON 형식을 찾을 수 없습니다.");
+                            throw new Error("Could not find JSON format.");
                         }
 
                         analysisResult.value = JSON.parse(jsonString);
 
                         if (!analysisResult.value) {
-                            throw new Error("AI 응답이 비어있습니다.");
+                            throw new Error("AI response is empty.");
                         }
 
                     } catch (innerErr) {
@@ -279,7 +294,7 @@ createApp({
 
                 } catch (err) {
                     console.error("Analysis Error Details:", err);
-                    let errMsg = err.message || "알 수 없는 오류";
+                    let errMsg = err.message || "Unknown error";
                     let isQuotaError = false;
 
                     if (err.response && err.response.data && err.response.data.error) {
@@ -290,7 +305,7 @@ createApp({
                     }
 
                     if (isQuotaError) {
-                        errMsg = "API 사용량이 초과되었습니다.";
+                        errMsg = "API quota exceeded.";
                         retryCountdown.value = 60; // 60 seconds cooldown
 
                         const timer = setInterval(() => {
@@ -310,27 +325,27 @@ createApp({
 
             const generateScript = async (keyword) => {
                 if (!apiKeys.gemini) {
-                    analysisError.value = "Gemini API 키가 필요합니다.";
+                    analysisError.value = "Gemini API Key is required.";
                     return;
                 }
                 selectedKeyword.value = keyword;
-                scriptOutline.value = '대본을 생성하고 있습니다...';
+                scriptOutline.value = 'Generating script...';
 
                 const video = selectedVideo.value;
                 const prompt = `
-                    다음 영상 주제와 키워드를 바탕으로 유튜브 영상 대본 목차(Outline)를 간단히 작성해줘.
+                    Create a simple YouTube video script outline based on the following video topic and keyword.
 
-                    [영상 정보]
-                    제목: ${video.title}
-                    설명: ${video.description.slice(0, 300)}...
+                    [Video Info]
+                    Title: ${video.title}
+                    Description: ${video.description.slice(0, 300)}...
                     
-                    [선택한 키워드]
+                    [Selected Keyword]
                     ${keyword}
 
-                    [요청 사항]
-                    - 서론 (Intro), 본론 (Body - 3포인트), 결론 (Outro) 구조로 작성해줘.
-                    - 각 섹션 당 핵심 내용을 1-2문장으로 요약해줘.
-                    - 말투는 자연스러운 구어체로 제안해줘.
+                    [Request]
+                    - Structure: Intro, Body (3 points), Outro.
+                    - Summarize key points for each section in 1-2 sentences.
+                    - Use a natural, conversational tone in English.
                 `;
 
                 try {
@@ -338,7 +353,7 @@ createApp({
                     usedModel.value = result.usedModel;
                     scriptOutline.value = result.text;
                 } catch (err) {
-                    scriptOutline.value = `오류 발생: ${err.message}`;
+                    scriptOutline.value = `Error occurred: ${err.message}`;
                 }
             };
 
@@ -371,6 +386,7 @@ createApp({
                 searchError,
                 generateScript,
                 closeSettings,
+                formatDate,
                 formattedUsedModel: computed(() => {
                     const m = usedModel.value || '';
                     if (m === '') return 'Gemini Powered';
@@ -381,9 +397,9 @@ createApp({
         } catch (e) {
             console.error(e);
             document.body.innerHTML = `<div style="color:red; padding:20px; text-align:center;">
-                <h1>앱 실행 오류</h1>
+                <h1>App Execution Error</h1>
                 <p>${e.message}</p>
-                <p>새로고침을 해주세요.</p>
+                <p>Please refresh the page.</p>
             </div>`;
             return {};
         }

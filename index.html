@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -47,7 +47,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <img src="logo.png" alt="YouTube Idea Miner" class="h-8 w-8 rounded mr-2">
-                    <span class="font-bold text-white text-lg">소재 채굴기</span>
+                    <span class="font-bold text-white text-lg">Idea Miner</span>
                     <span class="text-xs text-gray-500 pt-1">Powered by Gemini 2.5</span>
                 </div>
                 <div class="flex items-center gap-4">
@@ -78,7 +78,7 @@
                     </div>
                     <button @click="showSettings = true"
                         class="p-2 text-gray-400 hover:text-white transition-colors rounded-full hover:bg-white/10"
-                        title="API 설정">
+                        title="API Settings">
                         <i class="fa-solid fa-gear text-lg"></i>
                     </button>
                 </div>
@@ -91,9 +91,10 @@
 
             <!-- Hero Section -->
             <div class="text-center mb-12 animate-fade-in-up">
-                <h2 class="text-4xl md:text-5xl font-bold text-red-500 mb-4 tracking-tight drop-shadow-sm">떡상 소재 발굴하기
-                </h2>
-                <p class="text-gray-400 text-lg mb-10">성과 좋은 영상을 찾고 AI로 대본까지 한 번에!</p>
+                <h2 class="text-4xl md:text-5xl font-bold text-orange-400 mb-4 tracking-tight drop-shadow-sm">Find Viral
+                    YouTube Content</h2>
+                <p class="text-gray-400 text-lg mb-10">Find high-performing videos and generate scripts with AI
+                    instantly!</p>
 
                 <!-- Search Container -->
                 <div class="w-full max-w-4xl mx-auto flex flex-col gap-4">
@@ -102,7 +103,7 @@
                         <div class="relative flex items-center">
                             <input v-model="searchQuery" type="text"
                                 class="w-full pl-6 pr-14 py-4 bg-[#1a1a1a] border border-gray-700 rounded-2xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all text-lg shadow-2xl"
-                                placeholder="검색어를 입력하세요 (예: AI, 요리, 브이로그)">
+                                placeholder="Enter keywords (e.g. AI, Cooking, Vlog)">
                             <button type="submit"
                                 class="absolute right-2 p-3 bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-lg transition-transform hover:scale-105 active:scale-95 flex items-center justify-center"
                                 :disabled="isLoading">
@@ -120,11 +121,11 @@
                             <i class="fa-regular fa-calendar text-gray-400"></i>
                             <select v-model="selectedDateFilter"
                                 class="bg-transparent text-gray-300 text-sm focus:outline-none cursor-pointer hover:text-white transition-colors py-1">
-                                <option value="all">전체 기간</option>
-                                <option value="today">오늘</option>
-                                <option value="week">이번 주</option>
-                                <option value="month">이번 달</option>
-                                <option value="year">올해</option>
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="year">This Year</option>
                             </select>
                         </div>
 
@@ -133,12 +134,12 @@
                         <!-- Duration Filter -->
                         <div class="flex items-center gap-3">
                             <i class="fa-regular fa-clock text-gray-400"></i>
-                            <span class="text-gray-500 text-sm">길이:</span>
+                            <span class="text-gray-500 text-sm">Duration:</span>
                             <select v-model="selectedDuration"
                                 class="bg-[#2a2a2a] text-white text-sm focus:outline-none cursor-pointer hover:bg-[#333] transition-colors rounded px-2 py-1 border border-gray-700">
-                                <option value="">모든 길이</option>
-                                <option value="short">쇼츠 (4분 미만)</option>
-                                <option value="long">롱폼 (Long)</option>
+                                <option value="">Any Duration</option>
+                                <option value="short">Shorts (< 4min)</option>
+                                <option value="long">Long Form</option>
                             </select>
                         </div>
 
@@ -147,7 +148,7 @@
                         <!-- Viral Score Slider -->
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-fire text-gray-400"></i>
-                            <span class="text-gray-500 text-sm">최소 성과도:</span>
+                            <span class="text-gray-500 text-sm">Min Performance:</span>
                             <div class="flex items-center gap-3">
                                 <input type="range" v-model="selectedViralFilter" min="0" max="1000" step="10"
                                     class="w-32 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
@@ -166,12 +167,12 @@
                 <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-triangle-exclamation text-2xl text-red-500"></i>
                 </div>
-                <h3 class="text-xl font-bold text-red-400 mb-2">검색 중 오류가 발생했습니다</h3>
+                <h3 class="text-xl font-bold text-red-400 mb-2">An error occurred while searching</h3>
                 <div class="text-gray-300 whitespace-pre-line leading-relaxed mb-6">{{ searchError }}</div>
 
-                <button @click="showSettings = true" v-if="searchError.includes('API') || searchError.includes('할당량')"
+                <button @click="showSettings = true" v-if="searchError.includes('API') || searchError.includes('quota')"
                     class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors shadow-lg">
-                    API 설정 확인하기
+                    Check API Settings
                 </button>
             </div>
 
@@ -184,11 +185,11 @@
             <!-- Empty State -->
             <div v-else-if="videos.length === 0 && !hasSearched" class="text-center py-20 opacity-50">
                 <i class="fa-solid fa-lightbulb text-6xl mb-4 text-gray-600"></i>
-                <h2 class="text-2xl font-bold mb-2">아이디어를 발굴해보세요</h2>
-                <p class="text-gray-400">키워드를 입력하여 숨겨진 보석 같은 영상을 찾아보세요.</p>
+                <h2 class="text-2xl font-bold mb-2">Discover New Ideas</h2>
+                <p class="text-gray-400">Enter keywords to find hidden gem videos.</p>
                 <div v-if="!apiKeys.youtube" class="mt-6">
                     <button @click="showSettings = true" class="text-red-500 hover:text-red-400 underline">
-                        API 키 설정이 필요합니다
+                        API Key Setup Required
                     </button>
                 </div>
             </div>
@@ -205,12 +206,12 @@
                         <!-- Viral Badge -->
                         <div
                             class="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded shadow-lg animate-pulse">
-                            🔥 떡상각
+                            🔥 Viral
                         </div>
                         <!-- View Count Badge -->
                         <div
                             class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm px-2 py-1 text-xs rounded text-white font-mono">
-                            {{ formatNumber(video.viewCount) }}회
+                            {{ formatNumber(video.viewCount) }} Views
                         </div>
                     </div>
 
@@ -221,8 +222,10 @@
                             @click="analyzeVideo(video)" v-html="video.title"></h3>
 
                         <!-- Tags (Static for now or derived) -->
-                        <div class="text-xs text-blue-400 font-medium">
-                            #AI #Shorts #Trend
+                        <div class="text-xs text-blue-400 font-medium flex items-center gap-2">
+                            <span>#AI #Shorts #Trend</span>
+                            <span class="text-gray-500">•</span>
+                            <span class="text-gray-500">{{ formatDate(video.publishedAt) }}</span>
                         </div>
 
                         <!-- Channel Info -->
@@ -234,14 +237,14 @@
                             </div>
                             <div class="flex items-center gap-1">
                                 <i class="fa-solid fa-users text-gray-600"></i>
-                                <span>{{ formatNumber(video.subscriberCount) }}명</span>
+                                <span>{{ formatNumber(video.subscriberCount) }} Subs</span>
                             </div>
                         </div>
 
                         <!-- Viral Score -->
                         <div class="space-y-1">
                             <div class="flex justify-between items-end">
-                                <span class="text-xs text-gray-500 font-semibold">성과도 (VIRAL SCORE)</span>
+                                <span class="text-xs text-gray-500 font-semibold">Viral Score</span>
                                 <span class="text-green-400 font-bold font-mono text-sm">{{
                                     video.performanceRatio.toFixed(1) }}%</span>
                             </div>
@@ -255,14 +258,14 @@
                     <!-- Action Buttons -->
                     <div class="p-4 pt-0 grid grid-cols-2 gap-3">
                         <a :href="'https://www.youtube.com/watch?v=' + video.id" target="_blank"
-                            class="py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-red-500/20 flex items-center justify-center gap-2 group/btn">
+                            class="py-3 bg-gray-700 hover:bg-red-600 text-gray-200 hover:text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-red-500/20 flex items-center justify-center gap-2 group/btn">
                             <i class="fa-brands fa-youtube group-hover/btn:scale-110 transition-transform"></i>
-                            <span class="text-sm">영상 보기</span>
+                            <span class="text-sm">Watch</span>
                         </a>
                         <button @click="analyzeVideo(video)"
                             class="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-blue-500/20 flex items-center justify-center gap-2 group/btn">
                             <i class="fa-solid fa-robot group-hover/btn:scale-110 transition-transform"></i>
-                            <span class="text-sm">AI 분석</span>
+                            <span class="text-sm">AI Analyze</span>
                         </button>
                     </div>
 
@@ -277,7 +280,7 @@
             @click.self="showSettings = false">
             <div class="bg-surface w-full max-w-md rounded-2xl p-6 shadow-2xl border border-gray-700">
                 <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold">API 설정</h2>
+                    <h2 class="text-xl font-bold">API Settings</h2>
                     <button @click="showSettings = false" class="text-gray-400 hover:text-white">
                         <i class="fa-solid fa-xmark text-xl"></i>
                     </button>
@@ -289,22 +292,22 @@
                         <input v-model="apiKeys.youtube" type="password"
                             class="w-full px-4 py-3 bg-[#1a1a1a] border border-gray-700 rounded-lg focus:outline-none focus:border-red-500 text-white placeholder-gray-600 shadow-inner"
                             placeholder="AIza...">
-                        <p class="text-xs text-gray-500 mt-1">Google Cloud Console에서 발급받은 키를 입력하세요.</p>
+                        <p class="text-xs text-gray-500 mt-1">Enter the key from Google Cloud Console.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-400 mb-1">Gemini API Key</label>
                         <input v-model="apiKeys.gemini" type="password"
                             class="w-full px-4 py-3 bg-[#1a1a1a] border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 text-white placeholder-gray-600 shadow-inner"
                             placeholder="AIza...">
-                        <p class="text-xs text-gray-500 mt-1">AI Studio에서 발급받은 Gemini 2.5/1.5 키를 입력하세요.</p>
+                        <p class="text-xs text-gray-500 mt-1">Enter the Gemini key from AI Studio.</p>
                     </div>
                 </div>
 
                 <div class="mt-8 flex justify-end gap-3">
                     <button @click="closeSettings"
-                        class="px-4 py-2 text-gray-400 hover:text-white font-medium text-sm transition-colors">취소</button>
+                        class="px-4 py-2 text-gray-400 hover:text-white font-medium text-sm transition-colors">Cancel</button>
                     <button @click="saveSettings"
-                        class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium text-sm transition-transform active:scale-95 shadow-lg">저장하기</button>
+                        class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium text-sm transition-transform active:scale-95 shadow-lg">Save</button>
                 </div>
             </div>
         </div>
@@ -326,19 +329,19 @@
 
                 <div class="mb-8">
                     <h3 class="font-bold text-xl leading-snug mb-2">{{ selectedVideo.title }}</h3>
-                    <p class="text-sm text-gray-400">채널: {{ selectedVideo.channelTitle }}</p>
+                    <p class="text-sm text-gray-400">Channel: {{ selectedVideo.channelTitle }}</p>
                 </div>
 
                 <!-- Analysis Content -->
                 <div v-if="isAnalyzing" class="flex flex-col items-center justify-center py-16 space-y-6">
                     <div class="loading-spinner w-10 h-10 border-2"></div>
-                    <p class="text-base text-gray-400 animate-pulse">댓글을 분석하고 아이디어를 생성 중입니다...</p>
+                    <p class="text-base text-gray-400 animate-pulse">Analyzing comments and generating ideas...</p>
                 </div>
 
                 <div v-else-if="analysisResult" class="space-y-8 animate-fade-in">
                     <!-- Summary -->
                     <div class="bg-[#1e1e1e] p-6 rounded-xl border border-gray-800">
-                        <h4 class="text-sm font-bold text-gray-400 mb-3 uppercase tracking-wider">영상 요약</h4>
+                        <h4 class="text-sm font-bold text-gray-400 mb-3 uppercase tracking-wider">Video Summary</h4>
                         <p class="text-base text-gray-200 leading-relaxed">{{ analysisResult.summary }}</p>
                     </div>
 
@@ -346,7 +349,7 @@
                     <div>
                         <h4 class="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center">
                             <i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i>
-                            바이럴 아이디어
+                            Viral Content Ideas
                         </h4>
                         <div class="space-y-4">
                             <div v-for="(idea, idx) in analysisResult.ideas" :key="idx"
@@ -361,7 +364,7 @@
                     <div>
                         <h4 class="text-sm font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center">
                             <i class="fa-solid fa-tags text-pink-500 mr-2"></i>
-                            추천 키워드
+                            Recommended Keywords
                         </h4>
                         <div class="flex flex-wrap gap-2.5">
                             <button v-for="keyword in analysisResult.keywords" :key="keyword"
@@ -378,7 +381,7 @@
                         <div class="flex justify-between items-center mb-4">
                             <h4 class="text-sm font-bold text-blue-400 uppercase tracking-wider">
                                 <i class="fa-solid fa-pen-nib mr-2"></i>
-                                대본 목차 ({{ selectedKeyword }})
+                                Script Outline ({{ selectedKeyword }})
                             </h4>
                             <button @click="scriptOutline = ''" class="text-gray-500 hover:text-white">
                                 <i class="fa-solid fa-times text-lg"></i>
@@ -396,29 +399,29 @@
                     <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
                         <i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i>
                     </div>
-                    <p class="text-red-400 font-bold text-lg mb-2">분석에 실패했습니다</p>
+                    <p class="text-red-400 font-bold text-lg mb-2">Analysis Failed</p>
                     <p class="text-gray-400 text-base mb-6 max-w-sm mx-auto leading-relaxed">{{ analysisError }}</p>
 
                     <div v-if="analysisError && (analysisError.includes('API') || analysisError.includes('Key'))"
                         class="mb-4">
                         <button @click="showSettings = true"
                             class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-xs text-white transition-colors">
-                            <i class="fa-solid fa-gear mr-1"></i> API 설정 확인하기
+                            <i class="fa-solid fa-gear mr-1"></i> Check API Settings
                         </button>
                     </div>
 
                     <div v-if="retryCountdown > 0" class="mt-2 text-center">
                         <p class="text-yellow-400 font-bold text-lg mb-1">
                             <i class="fa-solid fa-hourglass-half mr-2"></i>
-                            {{ retryCountdown }}초 후 다시 시도해주세요
+                            Retry in {{ retryCountdown }}s
                         </p>
-                        <p class="text-xs text-gray-500">API 사용량이 초과되었습니다.</p>
+                        <p class="text-xs text-gray-500">API quota exceeded.</p>
                     </div>
 
                     <button @click="analyzeVideo(selectedVideo)"
                         class="px-6 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition-colors mt-2"
                         :disabled="retryCountdown > 0" :class="{'opacity-50': retryCountdown > 0}">
-                        다시 시도
+                        Retry
                     </button>
 
 
@@ -426,18 +429,18 @@
 
                 <div v-else class="flex flex-col items-center justify-center py-12 text-center opacity-50">
                     <i class="fa-regular fa-paper-plane text-4xl mb-3"></i>
-                    <p class="text-sm">분석할 내용이 없습니다.</p>
+                    <p class="text-sm">No content to analyze.</p>
                 </div>
             </div>
 
             <!-- Fallback Empty State (Outer - No Video) -->
             <div v-else class="flex flex-col items-center justify-center h-full text-center opacity-50">
                 <i class="fa-solid fa-video-slash text-5xl mb-4 text-gray-600"></i>
-                <p class="text-lg font-bold text-gray-400">선택된 영상이 없습니다</p>
+                <p class="text-lg font-bold text-gray-400">No Video Selected</p>
                 <div class="mt-4">
                     <button @click="showAnalysis = false"
                         class="px-4 py-2 bg-gray-800 rounded-lg text-sm text-gray-300 hover:text-white">
-                        닫기
+                        Close
                     </button>
                 </div>
 

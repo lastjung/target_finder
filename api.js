@@ -6,12 +6,12 @@ class YouTubeService {
     }
 
     async search(query, publishedAfter, videoDuration, apiKey) {
-        if (!apiKey) throw new Error('YouTube API Key가 필요합니다.');
+        if (!apiKey) throw new Error('YouTube API Key is required.');
 
         const params = {
             key: apiKey,
             part: 'snippet',
-            regionCode: 'KR',
+            regionCode: 'US',
             maxResults: 15,
             type: 'video'
         };
@@ -51,7 +51,7 @@ class YouTubeService {
                 params: {
                     part: 'snippet,statistics',
                     chart: 'mostPopular',
-                    regionCode: 'KR',
+                    regionCode: 'US',
                     maxResults: 15,
                     key: apiKey
                 }
@@ -124,7 +124,7 @@ class GeminiService {
     }
 
     async generateContent(prompt, apiKey) {
-        if (!apiKey) throw new Error('Gemini API Key가 필요합니다.');
+        if (!apiKey) throw new Error('Gemini API Key is required.');
 
         // Prioritize Gemini 2.5 as requested
         const models = [
@@ -165,34 +165,34 @@ class GeminiService {
         const primaryError = errors[0];
 
         let finalError = primaryError ? primaryError.error : new Error("Unknown Error");
-        let userMsg = "AI 모델이 응답하지 않습니다.";
+        let userMsg = "AI model is not responding.";
 
         if (authError) {
             finalError = authError.error;
-            userMsg = "API Key 권한이 없거나 만료되었습니다.";
+            userMsg = "API Key is invalid or expired.";
         } else if (quotaError) {
             finalError = quotaError.error;
             // Explicitly state which model hit quota if it was the primary one
             if (quotaError.model.includes('gemini-2.0') || quotaError.model.includes('gemini-2.5')) {
-                userMsg = `Gemini 2.5/2.0 및 백업 모델의 사용량이 모두 초과되었습니다. (429)`;
+                userMsg = `Quota exceeded for Gemini 2.5/2.0 and backup models. (429)`;
             } else {
-                userMsg = "모든 모델(백업 포함)의 사용량이 초과되었습니다. (429)";
+                userMsg = "Quota exceeded for all models including backups. (429)";
             }
         } else if (fatalError) {
             finalError = fatalError.error;
-            userMsg = `모델 설정 오류 (${fatalError.status}): ${fatalError.error.message}`;
+            userMsg = `Model configuration error (${fatalError.status}): ${fatalError.error.message}`;
         } else if (primaryError) {
             if (primaryError.status === 404) {
-                userMsg = `메인 모델(${primaryError.model})을 찾을 수 없습니다. (404)`;
+                userMsg = `Main model (${primaryError.model}) not found. (404)`;
             } else {
-                userMsg = `메인 모델 오류: ${primaryError.error.message}`;
+                userMsg = `Main model error: ${primaryError.error.message}`;
             }
         } else if (primaryError) {
             // If primary failed with specific error (e.g. 500), show that
             if (primaryError.status === 404) {
-                userMsg = `메인 모델(${primaryError.model})을 찾을 수 없습니다.`;
+                userMsg = `Main model (${primaryError.model}) not found.`;
             } else {
-                userMsg = `메인 모델 오류: ${primaryError.error.message}`;
+                userMsg = `Main model error: ${primaryError.error.message}`;
             }
         }
 
